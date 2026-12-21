@@ -27,12 +27,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # 复用 runner 预装的 Android SDK（ubuntu-latest 自带 ANDROID_HOME）
+      # 不用 android-actions/setup-android@v3：它内部执行 `sdkmanager tools`，
+      # 该包自 cmdline-tools 16.0 起已从仓库移除，会导致 action 自身失败。
       - name: Install required SDK packages
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "build-tools;33.0.1" || true
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "Android SDK: $SDK_ROOT"
+          SDKMGR="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | head -1 || true)"
+          if [ -z "$SDKMGR" ]; then
+            echo "sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "sdkmanager: $SDKMGR"
+          chmod +x "$SDKMGR" || true
+          (yes | "$SDKMGR" --licenses >/dev/null 2>&1) || true
+          "$SDKMGR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "build-tools;33.0.1"
 
       - name: Cache Gradle
         uses: actions/cache@v4
