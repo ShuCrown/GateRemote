@@ -3,16 +3,42 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// ── 版本号读取（来源: version.properties，由 CI 工作流管理递增）──
+val versionFile = rootProject.file("version.properties")
+
+fun readVersionCode(): Int {
+    if (!versionFile.exists()) return 1
+    return versionFile.readLines()
+        .firstOrNull { it.startsWith("VERSION_CODE=") }
+        ?.substringAfter("=")
+        ?.trim()
+        ?.toIntOrNull() ?: 1
+}
+
+fun readVersionName(): String {
+    if (!versionFile.exists()) return "0.1.0"
+    return versionFile.readLines()
+        .firstOrNull { it.startsWith("VERSION_NAME=") }
+        ?.substringAfter("=")
+        ?.trim()
+        ?.ifEmpty { null } ?: "0.1.0"
+}
+
+val appVersionCode = readVersionCode()
+val appVersionName = readVersionName()
+
+println("📦 Current version: $appVersionName (code $appVersionCode)")
+
 android {
     namespace = "com.example.gateremote"
-    compileSdk = 33
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.example.gateremote"
         minSdk = 24
-        targetSdk = 32
-        versionCode = 1
-        versionName = "0.1.0-skeleton"
+        targetSdk = 34
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     buildTypes {
@@ -23,12 +49,12 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = "11"
+        jvmTarget = "17"
     }
 
     buildFeatures {
