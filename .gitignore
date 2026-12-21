@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+**/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+/out/
+
+# 本地 SDK 路径与密钥
+*.jks
+*.keystore
+signing.properties
+
+# macOS / 通用
+.DS_Store
+*.log
+captures/
+.externalNativeBuild/
+.cxx/
